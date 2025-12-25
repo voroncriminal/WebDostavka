@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление аккаунта{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">⚠️ Удаление аккаунта</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-warning">
+                    <h5>Внимание!</h5>
+                    <p>Вы собираетесь удалить свой аккаунт. Это действие:</p>
+                    <ul class="text-start">
+                        <li>Немедленно удалит все ваши данные</li>
+                        <li>Удалит историю заказов</li>
+                        <li>Невозможно отменить</li>
+                    </ul>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            Да, удалить мой аккаунт
+                        </button>
+                        <a href="{% url 'users:profile' %}" class="btn btn-outline-secondary">
+                            Отмена, вернуться в профиль
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

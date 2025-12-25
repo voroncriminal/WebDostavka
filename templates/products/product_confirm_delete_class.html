@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление товара (класс){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">🗑️ Удаление товара (класс)</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <h5>Вы уверены, что хотите удалить этот товар?</h5>
+                    <p class="lead">{{ object.name }}</p>
+                    <p>Цена: {{ object.price|floatformat:2 }} ₽</p>
+                    <p>Категория: {{ object.category.name }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            Да, удалить товар
+                        </button>
+                        <a href="{% url 'products:product_detail' object.id object.slug %}" class="btn btn-outline-secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

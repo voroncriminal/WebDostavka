@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование профиля{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">✏️ Редактирование профиля</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Имя пользователя -->
+                    <div class="mb-3">
+                        <label class="form-label">Имя пользователя *</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.username.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.email.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Имя -->
+                    <div class="mb-3">
+                        <label class="form-label">Имя</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.first_name.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Фамилия -->
+                    <div class="mb-3">
+                        <label class="form-label">Фамилия</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.last_name.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Телефон -->
+                    <div class="mb-3">
+                        <label class="form-label">Телефон</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.phone.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Адрес -->
+                    <div class="mb-3">
+                        <label class="form-label">Адрес</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.address.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Аватар -->
+                    <div class="mb-3">
+                        <label class="form-label">Аватар</label>
+                        {{ form.avatar }}
+                        {% if form.avatar.errors %}
+                            <div class="alert alert-danger mt-1">
+                                {{ form.avatar.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'users:profile' %}" class="btn btn-secondary me-md-2">
+                            Отмена
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            Сохранить изменения
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type="text"],
+    input[type="email"],
+    textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    textarea {
+        height: 80px;
+        resize: vertical;
+    }
+
+    input[type="file"] {
+        padding: 4px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Редактировать товар{% else %}Добавить товар{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    {% if product %}
+                        ✏️ Редактирование товара
+                    {% else %}
+                        ➕ Добавление нового товара
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body text-center py-5">
+                <div class="display-1 mb-3">🚧</div>
+                <h3>Функция в разработке</h3>
+                <p class="lead">{{ message|default:"Эта функция будет доступна в следующем обновлении" }}</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary mt-3">
+                    ← Вернуться к списку товаров
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

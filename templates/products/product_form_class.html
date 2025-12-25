@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Редактировать товар{% else %}Добавить товар{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    {% if form.instance.pk %}
+                        ✏️ Редактирование товара (класс)
+                    {% else %}
+                        ➕ Добавление нового товара (класс)
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Название -->
+                    <div class="mb-3">
+                        <label class="form-label">Название товара *</label>
+                        {{ form.name }}
+                    </div>
+                    
+                    <!-- Slug -->
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        {{ form.slug }}
+                        <div class="form-text">Оставьте пустым для автоматического создания</div>
+                    </div>
+                    
+                    <!-- Категория -->
+                    <div class="mb-3">
+                        <label class="form-label">Категория *</label>
+                        {{ form.category }}
+                    </div>
+                    
+                    <!-- Цена -->
+                    <div class="mb-3">
+                        <label class="form-label">Цена *</label>
+                        {{ form.price }}
+                    </div>
+                    
+                    <!-- Описание -->
+                    <div class="mb-3">
+                        <label class="form-label">Описание *</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <!-- Доступность -->
+                    <div class="mb-3 form-check">
+                        {{ form.is_available }}
+                        <label class="form-check-label">Товар доступен для заказа</label>
+                    </div>
+                    
+                    <!-- Ошибки формы -->
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Ошибки:</strong>
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <div>{{ field }}: {{ error }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Кнопки -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                            ← Назад к товарам
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if form.instance.pk %}Сохранить{% else %}Создать товар{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

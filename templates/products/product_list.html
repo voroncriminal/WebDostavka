@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Меню - FoodDelivery{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Сайдбар с категориями и фильтрами -->
+    <div class="col-md-3">
+        <!-- Категории -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Категории</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'products:product_list' %}" 
+                   class="list-group-item list-group-item-action {% if not category %}active{% endif %}">
+                    Все товары
+                </a>
+                {% for cat in categories %}
+                    <a href="{% url 'products:product_list_by_category' cat.slug %}" 
+                       class="list-group-item list-group-item-action {% if category and category.slug == cat.slug %}active{% endif %}">
+                        {{ cat.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Фильтры</h5>
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <!-- Поиск -->
+                    <div class="mb-3">
+                        <label class="form-label">Поиск по названию</label>
+                        <input type="text" name="name" class="form-control form-control-sm" 
+                               value="{{ request.GET.name|default:'' }}" placeholder="Введите название">
+                    </div>
+                    
+                    <!-- Цена -->
+                    <div class="mb-3">
+                        <label class="form-label">Цена</label>
+                        <div class="row g-2">
+                            <div class="col">
+                                <input type="number" name="min_price" class="form-control form-control-sm" 
+                                       value="{{ request.GET.min_price|default:'' }}" placeholder="От" min="0">
+                            </div>
+                            <div class="col">
+                                <input type="number" name="max_price" class="form-control form-control-sm" 
+                                       value="{{ request.GET.max_price|default:'' }}" placeholder="До" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Категория -->
+                    <div class="mb-3">
+                        <label class="form-label">Категория</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">Все категории</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" 
+                                        {% if request.GET.category == cat.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Наличие -->
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_available" value="true" 
+                                   id="available" {% if request.GET.is_available == 'true' %}checked{% endif %}>
+                            <label class="form-check-label" for="available">
+                                Только в наличии
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Сортировка -->
+                    <div class="mb-3">
+                        <label class="form-label">Сортировка</label>
+                        <select name="sort" class="form-select form-select-sm">
+                            <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>
+                                Новые сначала
+                            </option>
+                            <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>
+                                Старые сначала
+                            </option>
+                            <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>
+                                Цена по возрастанию
+                            </option>
+                            <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>
+                                Цена по убыванию
+                            </option>
+                            <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>
+                                Название А-Я
+                            </option>
+                            <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>
+                                Название Я-А
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <!-- Кнопки -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Применить фильтры</button>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-secondary btn-sm">Сбросить</a>
+                    </div>
+                </form>
+                
+                <!-- Активные фильтры -->
+                {% if request.GET %}
+                <div class="mt-3 pt-3 border-top">
+                    <small>Активные фильтры:</small>
+                    <div class="mt-2">
+                        {% if request.GET.name %}
+                            <span class="badge bg-info">Поиск: {{ request.GET.name }}</span>
+                        {% endif %}
+                        {% if request.GET.min_price %}
+                            <span class="badge bg-info">Цена от: {{ request.GET.min_price }}</span>
+                        {% endif %}
+                        {% if request.GET.max_price %}
+                            <span class="badge bg-info">Цена до: {{ request.GET.max_price }}</span>
+                        {% endif %}
+                        {% if request.GET.category %}
+                            {% with cat_id=request.GET.category %}
+                                {% for cat in categories %}
+                                    {% if cat.id|stringformat:"i" == cat_id %}
+                                        <span class="badge bg-info">Категория: {{ cat.name }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        {% endif %}
+                        {% if request.GET.is_available %}
+                            <span class="badge bg-info">Только в наличии</span>
+                        {% endif %}
+                        {% if request.GET.sort %}
+                            <span class="badge bg-info">
+                                Сортировка: 
+                                {% if request.GET.sort == '-created_at' %}Новые сначала
+                                {% elif request.GET.sort == 'created_at' %}Старые сначала
+                                {% elif request.GET.sort == 'price' %}Цена ↑
+                                {% elif request.GET.sort == '-price' %}Цена ↓
+                                {% elif request.GET.sort == 'name' %}Название А-Я
+                                {% elif request.GET.sort == '-name' %}Название Я-А
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Информация -->
+        <div class="card">
+            <div class="card-body">
+                <small>
+                    Всего товаров: <strong>{{ page_obj.paginator.count }}</strong><br>
+                    Страниц: <strong>{{ page_obj.paginator.num_pages }}</strong>
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основной контент -->
+    <div class="col-md-9">
+        <h1 class="mb-4">
+            {% if category %}
+                {{ category.name }}
+            {% else %}
+                Все товары
+            {% endif %}
+            <small class="text-muted fs-6">
+                ({{ page_obj.paginator.count }} товаров)
+            </small>
+        </h1>
+        
+        {% if page_obj %}
+            <div class="row">
+                {% for product in page_obj %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ product.name }}</h5>
+                                <p class="card-text text-muted small">
+                                    {{ product.description|truncatechars:80 }}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="h5 text-primary">{{ product.price|floatformat:2 }} ₽</span>
+                                    <a href="{% url 'products:product_detail' product.id product.slug %}" 
+                                       class="btn btn-outline-primary btn-sm">Подробнее</a>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <small class="text-muted">
+                                    {{ product.category.name }}
+                                    {% if product.is_available %}
+                                        <span class="text-success">• В наличии</span>
+                                    {% else %}
+                                        <span class="text-danger">• Нет в наличии</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Пагинация -->
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Назад</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Вперед</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+                <div class="text-center text-muted small">
+                    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                </div>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <h4>Товары не найдены</h4>
+                <p>По вашему запросу ничего не найдено. Попробуйте изменить фильтры.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                    Показать все товары
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
